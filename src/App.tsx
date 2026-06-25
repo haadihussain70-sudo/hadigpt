@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, MessageSquare, Award, Flame, HelpCircle, GraduationCap } from 'lucide-react';
+import { Sparkles, MessageSquare, Award, Flame, HelpCircle, GraduationCap, Paintbrush } from 'lucide-react';
 import { AI_CHARACTERS } from './data';
 import { AICharacter } from './types';
 import AISelector from './components/AISelector';
 import ChatPanel from './components/ChatPanel';
 import QuizPanel from './components/QuizPanel';
+import ImagePanel from './components/ImagePanel';
 
 export default function App() {
   const [activeChar, setActiveChar] = useState<AICharacter>(AI_CHARACTERS[0]);
-  const [activeTab, setActiveTab] = useState<'chat' | 'quiz'>('chat');
+  const [activeTab, setActiveTab] = useState<'chat' | 'quiz' | 'draw'>('chat');
   const [streak, setStreak] = useState(0);
 
   // Load a learning streak counter from local storage for gamification and fun!
@@ -110,6 +111,23 @@ export default function App() {
               <Award className="w-4 h-4" />
               <span>Trivia & Quiz Challenge</span>
             </button>
+
+            {/* Tab 3: Draw / Image Gen Mode */}
+            <button
+              id="tab-draw"
+              onClick={() => {
+                setActiveTab('draw');
+                handleIncrementStreak(); // Reward user for visual creativity
+              }}
+              className={`px-6 md:px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all duration-200 flex items-center gap-2 border-4 ${
+                activeTab === 'draw'
+                  ? 'bg-rose-500 border-rose-400 text-white shadow-md scale-105'
+                  : 'bg-white border-slate-150 text-slate-500 hover:text-slate-700 dark:bg-slate-900 dark:border-slate-800'
+              }`}
+            >
+              <Paintbrush className="w-4 h-4" />
+              <span>AI Paint & Draw</span>
+            </button>
           </div>
 
           {/* Active Mode Content Panel (Clean wrapper, panel borders are handled individually by the components for accurate themes!) */}
@@ -125,8 +143,10 @@ export default function App() {
               >
                 {activeTab === 'chat' ? (
                   <ChatPanel activeCharacter={activeChar} />
-                ) : (
+                ) : activeTab === 'quiz' ? (
                   <QuizPanel activeCharacter={activeChar} />
+                ) : (
+                  <ImagePanel activeCharacter={activeChar} />
                 )}
               </motion.div>
             </AnimatePresence>

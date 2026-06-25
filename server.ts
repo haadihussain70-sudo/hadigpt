@@ -233,6 +233,76 @@ Make sure the questions are accurate and the options are distinct. The correct a
   }
 });
 
+// Endpoint: Generate an image using Imagen 3
+app.post("/api/image/generate", async (req, res) => {
+  try {
+    const { prompt, aiId, aspectRatio = "1:1" } = req.body;
+
+    if (!prompt) {
+      return res.status(400).json({ error: "Prompt is required." });
+    }
+
+    const character = AI_CHARACTERS.find((c) => c.id === aiId) || AI_CHARACTERS[0];
+
+    // Enhance prompt based on the character's persona to make it stylized/anime!
+    let enhancedPrompt = prompt;
+    if (character.id === "neko") {
+      enhancedPrompt = `A cute, colorful, bubbly anime-style illustration of: ${prompt}. Kawaii vibes, pastel colors, soft lighting, cheerful aesthetic, high quality, detailed artwork.`;
+    } else if (character.id === "kuma") {
+      enhancedPrompt = `A bold, cinematic, traditional Japanese ink wash (sumi-e) or woodblock print style illustration of: ${prompt}. Samurai spirit, dramatic lighting, epic atmosphere, detailed textures.`;
+    } else if (character.id === "usagi") {
+      enhancedPrompt = `A dynamic, colorful cyberpunk or futuristic sci-fi neon anime illustration of: ${prompt}. Outer space, glowing energy lines, energetic mood, cosmic stars, vibrant digital art.`;
+    } else if (character.id === "ryu") {
+      enhancedPrompt = `A grand, majestic, classical high fantasy illustration of: ${prompt}. Mythological style, epic composition, dramatic clouds, gold and royal blue hues, mystical lighting, ethereal.`;
+    } else if (character.id === "shiba") {
+      enhancedPrompt = `A cool, futuristic cyberpunk or pixel art 10x developer vibe illustration of: ${prompt}. Neon colors, glowing screens, digital grid lines, sci-fi techno-organic theme, crisp details.`;
+    } else {
+      enhancedPrompt = `An elegant anime illustration of: ${prompt}.`;
+    }
+
+    console.log(`[Imagen API] Generating image with prompt: "${enhancedPrompt}" (Aspect Ratio: ${aspectRatio})`);
+
+    const response = await ai.models.generateImages({
+      model: "imagen-3.0-generate-002",
+      prompt: enhancedPrompt,
+      config: {
+        numberOfImages: 1,
+        outputMimeType: "image/jpeg",
+        aspectRatio: aspectRatio,
+      },
+    });
+
+    let base64 = "";
+    if (response.generatedImages && response.generatedImages[0]) {
+      const firstImage = response.generatedImages[0] as any;
+      if (firstImage.image && firstImage.image.imageBytes) {
+        base64 = firstImage.image.imageBytes;
+      } else if (firstImage.imageBytes) {
+        base64 = firstImage.imageBytes;
+      } else if (typeof firstImage === "string") {
+        base64 = firstImage;
+      }
+    }
+
+    if (!base64) {
+      throw new Error("No image data returned from the generation engine.");
+    }
+
+    return res.json({ base64, enhancedPrompt });
+  } catch (error: any) {
+    console.error("Error in /api/image/generate:", error);
+
+    const is503 = error?.status === 503 || error?.statusCode === 503 || error?.message?.includes("503") || error?.message?.includes("UNAVAILABLE") || error?.message?.includes("high demand") || error?.message?.includes("limit") || error?.message?.includes("RESOURCE_EXHAUSTED");
+    const errorMessage = is503
+      ? "Our art scrolls are currently facing an incredibly high demand! 🌌 Please wait a moment and click 'Paint & Draw' again."
+      : (error.message || "An error occurred while painting your request.");
+
+    return res.status(500).json({
+      error: errorMessage,
+    });
+  }
+});
+
 // Setup Vite or static file serving
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {
