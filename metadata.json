@@ -1,0 +1,6 @@
+{
+  "name": "Anime & Animal AI Chat & Quiz",
+  "description": "A colorful chat assistant featuring five distinct anime and animal AI personalities and an interactive quiz mode to test your knowledge.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
